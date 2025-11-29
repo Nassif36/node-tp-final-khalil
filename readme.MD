@@ -117,7 +117,11 @@ npm start
 Verás en consola:
 ```
 Servidor Express corriendo en http://localhost:3000
+Mounted /api/auth routes
+Mounted /api/products routes (con autenticación)
 ```
+
+El servidor está listo para recibir peticiones.
 
 ---
 
@@ -125,52 +129,51 @@ Servidor Express corriendo en http://localhost:3000
 
 Las rutas de **productos** requieren un token JWT válido.
 
-### Obtener un token (Login)
-
-**Endpoint:** `POST /api/auth/login`
-
 **Credenciales de prueba:**
-- Email: `test@gmail.com`
-- Password: `123456`
+- **Email:** `test@gmail.com`
+- **Password:** `123456`
 
 El servidor devuelve un token Bearer válido por 2 horas.
 
 ---
 
-## Ejemplos
+## Ejemplos con Postman
 
 ### 1. Login y obtener token
 
-```bash
-curl -X POST http://localhost:3000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "test@gmail.com",
-    "password": "123456"
-  }'
+**En Postman:**
+- **Método:** `POST`
+- **URL:** `http://localhost:3000/api/auth/login`
+- **Headers:** 
+  - `Content-Type: application/json`
+- **Body (raw JSON):**
+```json
+{
+  "email": "test@gmail.com",
+  "password": "123456"
+}
 ```
 
-**Respuesta exitosa:**
+**Respuesta exitosa (200):**
 ```json
 {
   "token": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 }
 ```
 
-Guarda el token para usar en las próximas peticiones.
+⚠️ **Guarda este token** para usarlo en las próximas peticiones a productos.
 
 ---
 
 ### 2. Obtener todos los productos
 
-**Endpoint:** `GET /api/products`
+**En Postman:**
+- **Método:** `GET`
+- **URL:** `http://localhost:3000/api/products`
+- **Headers:**
+  - `Authorization: Bearer YOUR_TOKEN_HERE`
 
-```bash
-curl -X GET http://localhost:3000/api/products \
-  -H "Authorization: Bearer YOUR_TOKEN_HERE"
-```
-
-**Respuesta:**
+**Respuesta (200):**
 ```json
 [
   {
@@ -192,14 +195,13 @@ curl -X GET http://localhost:3000/api/products \
 
 ### 3. Obtener un producto por ID
 
-**Endpoint:** `GET /api/products/:id`
+**En Postman:**
+- **Método:** `GET`
+- **URL:** `http://localhost:3000/api/products/1`
+- **Headers:**
+  - `Authorization: Bearer YOUR_TOKEN_HERE`
 
-```bash
-curl -X GET http://localhost:3000/api/products/1 \
-  -H "Authorization: Bearer YOUR_TOKEN_HERE"
-```
-
-**Respuesta:**
+**Respuesta (200):**
 ```json
 {
   "id": "1",
@@ -209,21 +211,30 @@ curl -X GET http://localhost:3000/api/products/1 \
 }
 ```
 
+**Si el producto no existe (404):**
+```json
+{
+  "message": "Producto no encontrado"
+}
+```
+
 ---
 
 ### 4. Crear un nuevo producto
 
-**Endpoint:** `POST /api/products/create`
-
-```bash
-curl -X POST http://localhost:3000/api/products/create \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
-  -d '{
-    "title": "Remera JavaScript",
-    "price": 350,
-    "category": "remeras"
-  }'
+**En Postman:**
+- **Método:** `POST`
+- **URL:** `http://localhost:3000/api/products/create`
+- **Headers:**
+  - `Content-Type: application/json`
+  - `Authorization: Bearer YOUR_TOKEN_HERE`
+- **Body (raw JSON):**
+```json
+{
+  "title": "Remera JavaScript",
+  "price": 350,
+  "category": "remeras"
+}
 ```
 
 **Respuesta (201 Created):**
@@ -240,19 +251,21 @@ curl -X POST http://localhost:3000/api/products/create \
 
 ### 5. Actualizar un producto
 
-**Endpoint:** `PUT /api/products/:id`
-
-```bash
-curl -X PUT http://localhost:3000/api/products/1 \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
-  -d '{
-    "price": 400,
-    "category": "remeras-premium"
-  }'
+**En Postman:**
+- **Método:** `PUT`
+- **URL:** `http://localhost:3000/api/products/1`
+- **Headers:**
+  - `Content-Type: application/json`
+  - `Authorization: Bearer YOUR_TOKEN_HERE`
+- **Body (raw JSON):**
+```json
+{
+  "price": 400,
+  "category": "remeras-premium"
+}
 ```
 
-**Respuesta:**
+**Respuesta (200):**
 ```json
 {
   "id": "1",
@@ -266,93 +279,24 @@ curl -X PUT http://localhost:3000/api/products/1 \
 
 ### 6. Eliminar un producto
 
-**Endpoint:** `DELETE /api/products/:id`
+**En Postman:**
+- **Método:** `DELETE`
+- **URL:** `http://localhost:3000/api/products/1`
+- **Headers:**
+  - `Authorization: Bearer YOUR_TOKEN_HERE`
 
-```bash
-curl -X DELETE http://localhost:3000/api/products/1 \
-  -H "Authorization: Bearer YOUR_TOKEN_HERE"
-```
-
-**Respuesta (200 OK):**
+**Respuesta (200):**
 ```json
 {
   "message": "Producto eliminado"
 }
 ```
 
----
-
-## Ejemplos con JavaScript (fetch/axios)
-
-### Login
-
-```javascript
-const response = await fetch('http://localhost:3000/api/auth/login', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    email: 'test@gmail.com',
-    password: '123456'
-  })
-});
-
-const data = await response.json();
-const token = data.token; // "Bearer eyJhbGciOiJ..."
-```
-
-### Obtener productos con token
-
-```javascript
-const token = 'Bearer eyJhbGciOiJ...'; // Tu token
-
-const response = await fetch('http://localhost:3000/api/products', {
-  method: 'GET',
-  headers: {
-    'Authorization': token
-  }
-});
-
-const products = await response.json();
-console.log(products);
-```
-
-### Crear producto
-
-```javascript
-const token = 'Bearer eyJhbGciOiJ...';
-
-const response = await fetch('http://localhost:3000/api/products/create', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'Authorization': token
-  },
-  body: JSON.stringify({
-    title: 'Nueva Remera',
-    price: 500,
-    category: 'remeras'
-  })
-});
-
-const newProduct = await response.json();
-console.log(newProduct);
-```
-
-### Eliminar producto
-
-```javascript
-const token = 'Bearer eyJhbGciOiJ...';
-const productId = '1';
-
-const response = await fetch(`http://localhost:3000/api/products/${productId}`, {
-  method: 'DELETE',
-  headers: {
-    'Authorization': token
-  }
-});
-
-const result = await response.json();
-console.log(result);
+**Si el producto no existe (404):**
+```json
+{
+  "message": "Producto no encontrado"
+}
 ```
 
 ---
@@ -376,12 +320,17 @@ console.log(result);
 ### Error: "Token requerido"
 
 - Asegúrate de incluir el header `Authorization: Bearer <token>` en tus peticiones
-- Verifica que el token no esté expirado
+- Verifica que el token esté correctamente formateado en Postman
 
 ### Error: "Token inválido"
 
 - El token puede estar corrupto o malformado
-- Intenta obtener un nuevo token con el login
+- Intenta obtener un nuevo token con el endpoint de login
+
+### Error: "Token expirado"
+
+- Los tokens son válidos por 2 horas
+- Obtén un nuevo token haciendo login nuevamente
 
 ### Error: "CORS policy: Origin not allowed"
 
@@ -391,7 +340,7 @@ console.log(result);
 
 - Verifica que las credenciales de Firebase en `.env` sean correctas
 - Confirma que tu proyecto de Firebase tiene Firestore habilitado
-- Revisa que tu IP esté autorizada en las reglas de firewall (si aplica)
+- Revisa que la colección se llama `"productos"` en Firestore
 
 ---
 
@@ -400,11 +349,12 @@ console.log(result);
 ⚠️ **IMPORTANTE para Producción:**
 
 1. **NUNCA subas el archivo `.env`** con credenciales reales. Usa un `.gitignore` que lo excluya.
-2. **Reemplaza `JWT_SECRET`** por una clave fuerte y aleatoria.
+2. **Reemplaza `JWT_SECRET`** por una clave fuerte y aleatoria (mínimo 32 caracteres).
 3. **Configura reglas de seguridad** en Firestore para controlar acceso a datos.
 4. **Usa HTTPS** en producción.
 5. **Valida y sanitiza** todas las entradas del usuario.
 6. **Implementa rate limiting** para evitar abuso de la API.
+7. **No compartas tokens** públicamente.
 
 ---
 
@@ -423,4 +373,3 @@ Khalil
 ## Soporte
 
 Para reportar bugs o sugerir mejoras, abre un issue en el repositorio.
-# node-tp-final-khalil
